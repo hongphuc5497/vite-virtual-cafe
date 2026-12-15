@@ -2,18 +2,15 @@ import { test, expect } from '@playwright/test';
 import { MainPage } from './helpers/mainPage';
 import { SELECTORS, ROUTES } from './constants';
 
-const silentAudio = Buffer.from(
-  'UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=',
-  'base64'
-);
+import { silentWav, silentMp3 } from './helpers/silentAudio';
 
 test.describe('Navigation', () => {
   test.beforeEach(async ({ page }) => {
     await page.route('**/*.mp3', (route) =>
-      route.fulfill({ body: silentAudio, contentType: 'audio/mpeg' })
+      route.fulfill({ body: silentMp3, contentType: 'audio/mpeg' })
     );
     await page.route('**/*.wav', (route) =>
-      route.fulfill({ body: silentAudio, contentType: 'audio/wav' })
+      route.fulfill({ body: silentWav, contentType: 'audio/wav' })
     );
     await page.addInitScript(() => localStorage.clear());
   });
@@ -64,10 +61,10 @@ test.describe('Navigation', () => {
 test.describe('Keyboard Shortcuts', () => {
   test.beforeEach(async ({ page }) => {
     await page.route('**/*.mp3', (route) =>
-      route.fulfill({ body: silentAudio, contentType: 'audio/mpeg' })
+      route.fulfill({ body: silentMp3, contentType: 'audio/mpeg' })
     );
     await page.route('**/*.wav', (route) =>
-      route.fulfill({ body: silentAudio, contentType: 'audio/wav' })
+      route.fulfill({ body: silentWav, contentType: 'audio/wav' })
     );
     await page.addInitScript(() => localStorage.clear());
   });
