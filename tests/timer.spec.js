@@ -2,18 +2,15 @@ import { test, expect } from '@playwright/test';
 import { MainPage } from './helpers/mainPage';
 import { SELECTORS, STORAGE_KEYS } from './constants';
 
-const silentAudio = Buffer.from(
-  'UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=',
-  'base64'
-);
+import { silentWav, silentMp3 } from './helpers/silentAudio';
 
 test.describe('Focus Timer', () => {
   test.beforeEach(async ({ page }) => {
     await page.route('**/*.mp3', (route) =>
-      route.fulfill({ body: silentAudio, contentType: 'audio/mpeg' })
+      route.fulfill({ body: silentMp3, contentType: 'audio/mpeg' })
     );
     await page.route('**/*.wav', (route) =>
-      route.fulfill({ body: silentAudio, contentType: 'audio/wav' })
+      route.fulfill({ body: silentWav, contentType: 'audio/wav' })
     );
     await page.addInitScript(() => localStorage.clear());
   });
