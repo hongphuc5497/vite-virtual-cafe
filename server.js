@@ -3,7 +3,6 @@ import compression from "compression";
 import express from "express";
 import morgan from "morgan";
 
-const publicBasePath = "";
 
 const viteDevServer =
   process.env.NODE_ENV === "production"
