@@ -26,7 +26,7 @@
 - `useAudioManager` + `useSessionTimer` client-only; never run during SSR
 - All `localStorage` inside `useEffect` — never in render/loaders
 - `DEFAULT_TRACKS` in `app/constants/audioConfig.ts` = single truth source for tracks; update there, check downstream
-- Node.js ≥ 20 (`engines` in `package.json`)
+- Node.js ≥ 22 (`engines` in `package.json`)
 
 ## Token Efficiency
 - Never re-read files just wrote/edited
