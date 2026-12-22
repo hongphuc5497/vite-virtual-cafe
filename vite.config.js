@@ -4,16 +4,6 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const publicBasePath = normalizePublicBasePath(
-  process.env.PUBLIC_BASE_PATH ?? ""
-);
-
-function normalizePublicBasePath(value) {
-  const trimmed = value.trim();
-  if (!trimmed || trimmed === "/") return "/";
-  return `/${trimmed.replace(/^\/+|\/+$/g, "")}`;
-}
-
 export default defineConfig({
   base: "/virtual-cafe/",
   resolve: {
