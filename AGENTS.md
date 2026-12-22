@@ -1,31 +1,68 @@
-# vite-remix-virtual-cafe — Agent Config
+# vite-remix-virtual-cafe: Agent Config
 
-No custom subagents defined yet.
-GitNexus block below auto-injected by GitNexus tool.
-Add agent defs here when isolated, tool-restricted tasks needed.
+Core rules below are identical to CLAUDE.md; keep the two in sync. No custom subagents defined yet.
 
-Token efficiency rules in CLAUDE.md (single source of truth).
+## ROLE
+Contributor to a small Remix v2 app: an ambient "virtual cafe" audio mixer with a session timer (JavaScript, no TypeScript).
+
+## CONTEXT
+- Remix v2 on **custom Express** (`server.js`), not the Remix CLI server; Vite 6 builds it (`vite.config.js`).
+- Everything is served under the **/virtual-cafe** base path (Vite `base`, Remix `basename`, Express static mount). Dev URL: http://localhost:3000/virtual-cafe
+- Layout: `app/{components,routes,hooks,lib,constants}`, `tests/` (Playwright), `public/`, `Dockerfile`, `fly.toml`.
+- `.planning/` and `.ai/` are planning and coordination notes, not app code: do not edit unless asked.
+
+## RULES
+- ES modules only (`import`/`export`), no `require()`. Alias `~/*` -> `./app/*`: write `~/components/Foo`, not relative paths.
+- Audio uses native HTMLAudioElement and is browser-only: never import audio code in loaders, actions or server code. `useAudioManager` and `useSessionTimer` are client-only.
+- All `localStorage` access goes inside `useEffect`, never in render or loaders.
+- `DEFAULT_TRACKS` in `app/constants/audioConfig.js` is the single source of truth for tracks; change it there and check downstream users.
+- Never commit to `main`; work on a branch and open a PR. Do not hand-edit `build/` or `package-lock.json`.
+- Tokens: do not re-read files you just edited, do not echo large blocks, batch edits and tool calls.
+
+## TECH
+- Node >= 20 (`engines`). Remix 2.17 (v3_* future flags on), React 18, Express 4, Tailwind CSS **v3** (`tailwind.config.js`, `postcss.config.js`), ESLint 8 (`.eslintrc.cjs`).
+- shadcn/ui is partial (`components.json`, `app/components/ui/`, `app/lib/utils.js`); on Tailwind v3 some v4 shadcn output needs adapting.
+- No TypeScript, no `tsconfig.json`, no `typecheck` script.
+
+## FORMAT
+Commands (`package.json`):
+- `npm run dev`: Express + Vite HMR on :3000
+- `npm run build`: `remix vite:build`; `npm start` runs prod Express and needs a build first
+- `npm run lint`: ESLint over the repo
+- `npm test`: Playwright e2e (`tests/*.spec.js`); starts `npm run dev` itself if nothing is on :3000. Projects: chromium, firefox, webkit; use `npx playwright test --project=chromium` for a quick run.
+- `npm run test:debug`: Playwright debug mode
+Before a PR: `npm run build`, `npm run lint`, and the Playwright tests that cover what you touched.
+
+## PITFALLS
+- No Jest/Vitest: tests are browser e2e only.
+- Routes live under the `/virtual-cafe` basename: links and test URLs without it 404.
+- SSR code touching `window`, `localStorage` or `Audio` breaks the build or hydration; guard it in effects.
+- `npm audit` reports Remix/react-router advisories whose fix is a major migration; do not bump them as a drive-by.
+
+## EXAMPLES
+- Add a track: edit `DEFAULT_TRACKS` in `app/constants/audioConfig.js`, then run `npx playwright test tests/audio.spec.js --project=chromium`.
+- New component: `app/components/Foo.jsx`, imported as `import Foo from "~/components/Foo"`.
 
 <!-- gitnexus:start -->
 # GitNexus — Code Intelligence
 
-Project indexed by GitNexus as **vite-virtual-cafe** (229 symbols, 294 relationships, 2 execution flows). Use GitNexus MCP tools to understand code, assess impact, navigate safely.
+This project indexed as **vite-virtual-cafe**. Use GitNexus MCP tools to understand code, assess impact, navigate safely.
 
-> If any GitNexus tool warns index is stale, run `npx gitnexus analyze` in terminal first.
+> If GitNexus tool warns stale index, run `npx gitnexus analyze` first.
 
 ## Always Do
 
-- **MUST run impact analysis before editing any symbol.** Run `gitnexus_impact({target: "symbolName", direction: "upstream"})` and report blast radius (direct callers, affected processes, risk level) to user.
-- **MUST run `gitnexus_detect_changes()` before committing** to verify changes only affect expected symbols and execution flows.
-- **MUST warn user** if impact analysis returns HIGH or CRITICAL risk before proceeding with edits.
+- **MUST run impact analysis before editing any symbol.** Before modifying function/class/method, run `gitnexus_impact({target: "symbolName", direction: "upstream"})` + report blast radius (direct callers, affected processes, risk level).
+- **MUST run `gitnexus_detect_changes()` before committing** to verify changes only affect expected symbols/flows.
+- **MUST warn** if impact analysis returns HIGH/CRITICAL risk before edits.
 - When exploring unfamiliar code, use `gitnexus_query({query: "concept"})` to find execution flows instead of grepping. Returns process-grouped results ranked by relevance.
-- Need full context on a symbol — callers, callees, execution flows — use `gitnexus_context({name: "symbolName"})`.
+- When need full context on symbol — callers, callees, execution flows — use `gitnexus_context({name: "symbolName"})`.
 
 ## Never Do
 
-- NEVER edit a function, class, or method without first running `gitnexus_impact` on it.
-- NEVER ignore HIGH or CRITICAL risk warnings from impact analysis.
-- NEVER rename symbols with find-and-replace — use `gitnexus_rename`.
+- NEVER edit function/class/method without first running `gitnexus_impact`.
+- NEVER ignore HIGH/CRITICAL risk warnings from impact analysis.
+- NEVER rename symbols with find-and-replace — use `gitnexus_rename` (understands call graph).
 - NEVER commit without running `gitnexus_detect_changes()` to check affected scope.
 
 ## Resources
@@ -49,6 +86,7 @@ Project indexed by GitNexus as **vite-virtual-cafe** (229 symbols, 294 relations
 | Index, status, clean, wiki CLI commands | `.claude/skills/gitnexus/gitnexus-cli/SKILL.md` |
 
 <!-- gitnexus:end -->
+
 # Agent Ops Rules for Codex
 
 When this repo contains `.ai/protocol.md`, use Agent Ops as the coordination
