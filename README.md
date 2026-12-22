@@ -1,45 +1,36 @@
-# Welcome to Remix!
+# Virtual Cafe
 
-- 📖 [Remix docs](https://remix.run/docs)
+A browser-based ambient cafe: pick a vibe and scene, mix room sounds (native HTMLAudioElement), and run a focus session timer with a completion celebration. Built with Remix 2 (Vite) on a custom Express server, styled with Tailwind CSS 3.
 
-## Development
+The app is served under the fixed base path `/virtual-cafe` (Remix `basename` in `vite.config.js`), e.g. http://localhost:3000/virtual-cafe/. Routes: `/` (main room with session timer) and `/relax` (simpler mixer view), both under that prefix.
 
-Run the dev server:
+## Requirements
 
-```shellscript
-npm run dev
-```
+Node >= 20 (`engines` in `package.json`). The Docker image uses Node 26.
 
-## CI Notifications
+## Commands
 
-GitHub Actions failure notifications are documented in
-[`docs/ACTIONS_NOTIFICATIONS.md`](docs/ACTIONS_NOTIFICATIONS.md).
+| Command | What it does |
+|---|---|
+| `npm run dev` | Express + Vite HMR on http://localhost:3000 |
+| `npm run build` | Production build into `build/` |
+| `npm start` | Run the production server (run `npm run build` first) |
+| `npm test` | Playwright e2e tests (`npm run test:debug` to debug) |
+| `npm run lint` | ESLint |
+
+First run: `npm ci`, and `npx playwright install chromium` before the tests.
 
 ## Deployment
 
-First, build your app for production:
+- Docker: multi-stage `Dockerfile` (build, prune dev deps, run as non-root). Listens on `PORT` (default 3000), `HOST=0.0.0.0`.
 
-```sh
-npm run build
-```
+  ```sh
+  docker build -t virtual-cafe .
+  docker run --rm -p 3000:3000 virtual-cafe
+  ```
 
-Then run the app in production mode:
+- Fly.io: `fly.toml` (app `hongphuc-virtual-cafe`, region `sin`). Deploy with `fly deploy`.
 
-```sh
-npm start
-```
+## CI notifications
 
-Now you'll need to pick a host to deploy it to.
-
-### DIY
-
-If you're familiar with deploying Node applications, the built-in Remix app server is production-ready.
-
-Make sure to deploy the output of `npm run build`
-
-- `build/server`
-- `build/client`
-
-## Styling
-
-This template comes with [Tailwind CSS](https://tailwindcss.com/) already configured for a simple default starting experience. You can use whatever css framework you prefer. See the [Vite docs on css](https://vitejs.dev/guide/features.html#css) for more information.
+GitHub Actions failure notifications are documented in [`docs/ACTIONS_NOTIFICATIONS.md`](docs/ACTIONS_NOTIFICATIONS.md).
